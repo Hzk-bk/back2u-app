@@ -53,7 +53,7 @@ class ItemValidatorTest {
     @Test
     fun title_withSixtyOneCharacters_isTooLong() {
         val errors = ItemValidator.validate(validInput().copy(title = "a".repeat(61)), NOW)
-        assertEquals("Title must be at most 61 characters", errors.title)
+        assertEquals("Title must be at most 60 characters", errors.title)
     }
 
     @Test
