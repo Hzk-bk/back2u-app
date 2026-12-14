@@ -1,6 +1,5 @@
 package com.hzk.back2u.ui.items
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hzk.back2u.domain.ItemType
@@ -135,7 +137,7 @@ private fun FormFields(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             TypeOption("Lost", state.type == ItemType.LOST) { viewModel.onTypeChange(ItemType.LOST) }
             TypeOption("Found", state.type == ItemType.FOUND) { viewModel.onTypeChange(ItemType.FOUND) }
         }
@@ -221,7 +223,7 @@ private fun FormFields(
 private fun TypeOption(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
             .padding(end = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
