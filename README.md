@@ -39,24 +39,6 @@ One-person team, so all roles are held by one person.
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/list-confirmed.png" width="170" alt="List with a confirmed item"> | <img src="docs/screenshots/list-rejected.png" width="170" alt="List with a rejected item and its reason"> | <img src="docs/screenshots/item-detail.png" width="170" alt="Item details"> | <img src="docs/screenshots/list-search-returned.png" width="170" alt="Search and a returned item"> |
 
-## Features
-
-- **Accounts:** register and log in with email and password. Input is validated, and the session is kept after a restart.
-- **My items:** a list of the items I posted, with search by title and a switch to hide returned items.
-- **Post an item:** lost or found, with title, description, category, location (required for a found item) and date.
-- **Details, edit and delete:** open an item, change it, or delete it after a confirmation that names the item.
-- **Returned items:** mark an item as returned and reopen it later. Returned items show a strike-through and a label.
-- **Server-side review:** every new item starts as *Pending*. A Cloud Function then sets it to *Confirmed*, or to *Rejected* with a reason, using the rule "at most 5 new items per user per 24 hours, and no duplicate title from the same user within 24 hours". The app cannot confirm an item itself, because the access rules forbid it.
-- **Usable by everyone:** screens scroll in landscape and with a large font, buttons are named for screen readers, and every screen has loading, empty and error states.
-
-| Log in | Register | New item |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/login.png" width="220" alt="Login screen"> | <img src="docs/screenshots/register.png" width="220" alt="Register screen"> | <img src="docs/screenshots/new-item-form.png" width="220" alt="New item form"> |
-
-| Confirmed item | Rejected item with reason | Item details | Search and returned item |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/list-confirmed.png" width="170" alt="List with a confirmed item"> | <img src="docs/screenshots/list-rejected.png" width="170" alt="List with a rejected item and its reason"> | <img src="docs/screenshots/item-detail.png" width="170" alt="Item details"> | <img src="docs/screenshots/list-search-returned.png" width="170" alt="Search and a returned item"> |
-
 ## Data model
 
 ### Collection `categories` (read-only reference data)
@@ -97,7 +79,7 @@ flowchart LR
     C -->|document written| D
 ```
 
-The app uses three layers for authentication: a repository that talks to Firebase (`data`), validation and a ViewModel (`domain`, `ui/auth`), and Compose screens with navigation (`ui`).
+The app has three layers: `data` (repository interfaces and the Firebase implementations, the only code that calls Firebase), `domain` (validation and other pure functions, with no Android or Firebase imports) and `ui` (Compose screens, one ViewModel per screen, and navigation). The ViewModels receive the repository through their constructor, so the unit tests pass in a fake one.
 
 ## Tech stack
 
@@ -110,8 +92,8 @@ The app uses three layers for authentication: a repository that talks to Firebas
 | Database | Cloud Firestore (location eur3, Europe) |
 | Architecture | MVVM with a repository layer |
 | Server-side logic | Cloud Functions 2nd gen (TypeScript, Node 22), run locally in the Firebase Emulator Suite |
-| Tests | JUnit 4 and kotlinx-coroutines-test (app), node:test (functions) |
-| CI | GitHub Actions (unit tests of the app and of the functions) |
+| Tests | JUnit 4 and kotlinx-coroutines-test (app), node:test (functions), @firebase/rules-unit-testing (access rules) |
+| CI | GitHub Actions: three required jobs (app unit tests, function tests, access-rule tests) |
 | Async | Kotlin coroutines and Flow |
 | Build | Gradle (Kotlin DSL, version catalog), minSdk 26 |
 
@@ -143,14 +125,14 @@ Release builds use the cloud Firebase project (`google-services.json` in `app/`)
 
 ## How to run the tests
 
-- App (local unit tests, no device needed): `.\gradlew.bat testDebugUnitTest` (Windows) or `./gradlew testDebugUnitTest`.
+- App (50 local unit tests, no device needed): `.\gradlew.bat testDebugUnitTest` (Windows) or `./gradlew testDebugUnitTest`.
 - Cloud Function: `npm --prefix functions test`.
-- Access-rule scenarios 1–11 (against the Firestore emulator; stop the dev emulators first, because both use port 8080):
+- Access-rule scenarios 1–11 and extra checks, 21 tests (against the Firestore emulator; stop the dev emulators first, because both use port 8080):
   ```
   firebase emulators:exec --only firestore --project back2u-rules-test "npm --prefix functions run test:rules"
   ```
 
-Both run on every pull request in GitHub Actions.
+All three run on every pull request in GitHub Actions, and the merge is blocked while one fails.
 
 ## Server-side logic
 
@@ -174,6 +156,9 @@ The Cloud Function `reviewItem` (`functions/src/index.ts`) runs on every write t
 
 - Each user sees only their own items, because the access rules allow reading only the owner's documents.
 - The Cloud Function runs in the emulator only (deploying functions needs a paid plan). The release build in the cloud project does not run the server-side check.
+- Saving with no network shows an error after 15 seconds, but Firestore keeps the write queued, so it can still arrive later. Pressing Save again in that case can create a duplicate item.
+- Pressing Back in the item form discards the typed text without asking, and the date picker closes when the phone is rotated.
+- There is no shared view of all items yet. This is a candidate for a later version.
 
 ## Definition of Done
 
