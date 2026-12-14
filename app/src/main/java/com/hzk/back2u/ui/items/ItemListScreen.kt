@@ -39,7 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -216,12 +217,9 @@ private fun ItemRow(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // A returned item looks different: faded, struck-through title and a label.
-            Column(
-                Modifier
-                    .weight(1f)
-                    .alpha(if (returned) 0.55f else 1f)
-            ) {
+            // A returned item looks different: struck-through title and a label
+            // (no faded text, so the contrast stays readable).
+            Column(Modifier.weight(1f)) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -263,11 +261,18 @@ private fun ItemRow(
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onToggleStatusClick) {
+                TextButton(
+                    onClick = onToggleStatusClick,
+                    modifier = Modifier.semantics {
+                        contentDescription =
+                            (if (returned) "Reopen " else "Mark returned: ") + item.title
+                    }
+                ) {
                     Text(if (returned) "Reopen" else "Mark returned")
                 }
                 TextButton(
                     onClick = onDeleteClick,
+                    modifier = Modifier.semantics { contentDescription = "Delete " + item.title },
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
                     )
