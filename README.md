@@ -166,7 +166,7 @@ The Cloud Function `reviewItem` (`functions/src/index.ts`) runs on every write t
 `firestore.rules` is enforced by Firestore, not by the app:
 
 - Read, update and delete only for the owner. Create only with your own `ownerId`.
-- `ownerId` and `createdAt` cannot change. Only the listed fields with the right types and limits are allowed.
+- `ownerId` and `createdAt` cannot change. `createdAt` and `updatedAt` must be the server time, so the client cannot fake them. Only the listed fields with the right types and limits are allowed.
 - On create, `reviewStatus` must be `pending`. The client can never set `confirmed` or `rejected` or change `rejectReason`. It can only keep the review status or set it back to `pending`, and it must set `pending` when the title changes.
 - `categories` is readable when signed in and writable by nobody from the app.
 

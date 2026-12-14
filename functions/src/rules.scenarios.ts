@@ -94,7 +94,9 @@ describe("Firestore access rules", () => {
 
   it("Scenario 4: the owner changes the owner id -> denied", async () => {
     await seed();
-    await assertFails(updateDoc(doc(alice(), "items/alice-pending"), { ownerId: "bob" }));
+    await assertFails(
+      updateDoc(doc(alice(), "items/alice-pending"), { ownerId: "bob", updatedAt: serverTimestamp() })
+    );
   });
 
   it("Scenario 5: create an item with another user's owner id -> denied", async () => {
@@ -136,7 +138,9 @@ describe("Firestore access rules", () => {
 
   it("Scenario 10: update an own item from pending to confirmed -> denied", async () => {
     await seed();
-    await assertFails(updateDoc(doc(alice(), "items/alice-pending"), { reviewStatus: "confirmed" }));
+    await assertFails(
+      updateDoc(doc(alice(), "items/alice-pending"), { reviewStatus: "confirmed", updatedAt: serverTimestamp() })
+    );
   });
 
   it("Scenario 11: change the title of a confirmed item and keep it confirmed -> denied", async () => {
@@ -170,7 +174,9 @@ describe("Firestore access rules", () => {
 
   it("Extra: the client changes the reject reason -> denied", async () => {
     await seed();
-    await assertFails(updateDoc(doc(alice(), "items/alice-pending"), { rejectReason: "nice try" }));
+    await assertFails(
+      updateDoc(doc(alice(), "items/alice-pending"), { rejectReason: "nice try", updatedAt: serverTimestamp() })
+    );
   });
 
   it("Extra: the owner deletes an own item -> allowed, another user -> denied", async () => {
@@ -182,6 +188,42 @@ describe("Firestore access rules", () => {
   it("Extra: a signed-out user reads an item -> denied", async () => {
     await seed();
     await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "items/alice-pending")));
+  });
+
+  // The client cannot fake the server timestamps (checklist: security).
+  it("Extra: create an item with a faked updatedAt -> denied", async () => {
+    await seed();
+    await assertFails(
+      setDoc(
+        doc(alice(), "items/new-5"),
+        item("alice", { createdAt: serverTimestamp(), updatedAt: Timestamp.fromMillis(Date.now() - 5 * DAY) })
+      )
+    );
+  });
+
+  it("Extra: create an item with a faked createdAt -> denied", async () => {
+    await seed();
+    await assertFails(
+      setDoc(
+        doc(alice(), "items/new-6"),
+        item("alice", { createdAt: Timestamp.fromMillis(Date.now() - 5 * DAY), updatedAt: serverTimestamp() })
+      )
+    );
+  });
+
+  it("Extra: update an item with a faked updatedAt -> denied", async () => {
+    await seed();
+    await assertFails(
+      updateDoc(doc(alice(), "items/alice-confirmed"), {
+        description: "Near the entrance",
+        updatedAt: Timestamp.fromMillis(Date.now() - 5 * DAY),
+      })
+    );
+  });
+
+  it("Extra: update an item without changing updatedAt -> denied", async () => {
+    await seed();
+    await assertFails(updateDoc(doc(alice(), "items/alice-confirmed"), { description: "Near the entrance" }));
   });
 
   it("sanity: the test environment exists", () => {

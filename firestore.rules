@@ -49,19 +49,22 @@ service cloud.firestore {
       // Read, update and delete only for the owner
       allow read, delete: if isOwner(resource.data);
 
-      // Create only with your own id, valid data, server time as created timestamp,
-      // and always as pending (the server decides later)
+      // Create only with your own id, valid data, server time as created and updated
+      // timestamp, and always as pending (the server decides later)
       allow create: if isOwner(request.resource.data)
                     && validItem(request.resource.data)
                     && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
                     && request.resource.data.reviewStatus == 'pending'
                     && request.resource.data.rejectReason == '';
 
-      // Update: owner only, owner id and created timestamp cannot change,
-      // and the review status can only be kept or set back to pending
+      // Update: owner only, owner id and created timestamp cannot change, the updated
+      // timestamp must be the server time, and the review status can only be kept or
+      // set back to pending
       allow update: if isOwner(resource.data)
                     && request.resource.data.ownerId == resource.data.ownerId
                     && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time
                     && validItem(request.resource.data)
                     && reviewChangeAllowed();
     }
