@@ -12,14 +12,14 @@ One-person team, so all roles are held by one person.
 
 ## MVP features
 
-| # | Feature | Sprint |
+| # | Feature | Delivered in |
 |---|---|---|
 | 1 | Register and log in with email and password | Sprint 1 |
 | 2 | Browse the list of lost and found items | Sprint 1 |
 | 3 | Post a lost or found item | Sprint 1 |
 | 4 | Open item details | Sprint 1 |
-| 5 | Edit or delete my own post | Later |
-| 6 | Mark an item as returned | Later |
+| 5 | Edit or delete my own post | PR #15 |
+| 6 | Mark an item as returned | PR #16 |
 
 ## Features
 
