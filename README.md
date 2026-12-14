@@ -21,6 +21,24 @@ One-person team, so all roles are held by one person.
 | 5 | Edit or delete my own post | Later |
 | 6 | Mark an item as returned | Later |
 
+## Features
+
+- **Accounts:** register and log in with email and password. Input is validated, and the session is kept after a restart.
+- **My items:** a list of the items I posted, with search by title and a switch to hide returned items.
+- **Post an item:** lost or found, with title, description, category, location (required for a found item) and date.
+- **Details, edit and delete:** open an item, change it, or delete it after a confirmation that names the item.
+- **Returned items:** mark an item as returned and reopen it later. Returned items show a strike-through and a label.
+- **Server-side review:** every new item starts as *Pending*. A Cloud Function then sets it to *Confirmed*, or to *Rejected* with a reason, using the rule "at most 5 new items per user per 24 hours, and no duplicate title from the same user within 24 hours". The app cannot confirm an item itself, because the access rules forbid it.
+- **Usable by everyone:** screens scroll in landscape and with a large font, buttons are named for screen readers, and every screen has loading, empty and error states.
+
+| Log in | Register | New item |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/login.png" width="220" alt="Login screen"> | <img src="docs/screenshots/register.png" width="220" alt="Register screen"> | <img src="docs/screenshots/new-item-form.png" width="220" alt="New item form"> |
+
+| Confirmed item | Rejected item with reason | Item details | Search and returned item |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/list-confirmed.png" width="170" alt="List with a confirmed item"> | <img src="docs/screenshots/list-rejected.png" width="170" alt="List with a rejected item and its reason"> | <img src="docs/screenshots/item-detail.png" width="170" alt="Item details"> | <img src="docs/screenshots/list-search-returned.png" width="170" alt="Search and a returned item"> |
+
 ## Data model
 
 ### Collection `categories` (read-only reference data)
