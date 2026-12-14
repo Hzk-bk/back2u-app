@@ -4,6 +4,7 @@ import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.ServerTimestamp
 import com.hzk.back2u.domain.ItemStatus
 import com.hzk.back2u.domain.ItemType
+import com.hzk.back2u.domain.ReviewStatus
 import java.util.Date
 
 data class Item(
@@ -17,6 +18,8 @@ data class Item(
     val location: String = "",
     val dateOccurred: Date? = null,
     val status: String = ItemStatus.OPEN,
+    val reviewStatus: String = ReviewStatus.PENDING,
+    val rejectReason: String = "",
     @ServerTimestamp val createdAt: Date? = null,
     @ServerTimestamp val updatedAt: Date? = null
 )

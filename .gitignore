@@ -14,3 +14,11 @@
 .cxx
 local.properties
 .idea/
+
+# Firebase / Cloud Functions
+functions/node_modules/
+functions/lib/
+*-debug.log
+
+# Local helper output
+Claude outputs/

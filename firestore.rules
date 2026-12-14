@@ -14,10 +14,10 @@ service cloud.firestore {
     function validItem(data) {
       return data.keys().hasAll(['ownerId', 'title', 'description', 'type', 'categoryId',
                                  'categoryName', 'location', 'dateOccurred', 'status',
-                                 'createdAt', 'updatedAt'])
+                                 'reviewStatus', 'rejectReason', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['ownerId', 'title', 'description', 'type', 'categoryId',
                                 'categoryName', 'location', 'dateOccurred', 'status',
-                                'createdAt', 'updatedAt'])
+                                'reviewStatus', 'rejectReason', 'createdAt', 'updatedAt'])
         && data.ownerId is string
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 60
         && data.description is string && data.description.size() <= 300
@@ -28,24 +28,42 @@ service cloud.firestore {
         && (data.type != 'found' || data.location.size() > 0)
         && data.dateOccurred is timestamp && data.dateOccurred <= request.time
         && data.status in ['open', 'returned']
+        && data.reviewStatus in ['pending', 'confirmed', 'rejected']
+        && data.rejectReason is string && data.rejectReason.size() <= 200
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // Review workflow: only the server (Cloud Function, Admin SDK) can set confirmed or rejected
+    // and the reject reason. The client may keep the review status or set it back to pending,
+    // and it must set pending when the title (the field the business rule depends on) changes.
+    function reviewChangeAllowed() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return (request.resource.data.reviewStatus == resource.data.reviewStatus
+              || request.resource.data.reviewStatus == 'pending')
+        && request.resource.data.rejectReason == resource.data.rejectReason
+        && (!changed.hasAny(['title']) || request.resource.data.reviewStatus == 'pending');
     }
 
     match /items/{itemId} {
       // Read, update and delete only for the owner
       allow read, delete: if isOwner(resource.data);
 
-      // Create only with your own id, valid data and server time as created timestamp
+      // Create only with your own id, valid data, server time as created timestamp,
+      // and always as pending (the server decides later)
       allow create: if isOwner(request.resource.data)
                     && validItem(request.resource.data)
-                    && request.resource.data.createdAt == request.time;
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.reviewStatus == 'pending'
+                    && request.resource.data.rejectReason == '';
 
-      // Update: owner only, owner id and created timestamp cannot change
+      // Update: owner only, owner id and created timestamp cannot change,
+      // and the review status can only be kept or set back to pending
       allow update: if isOwner(resource.data)
                     && request.resource.data.ownerId == resource.data.ownerId
                     && request.resource.data.createdAt == resource.data.createdAt
-                    && validItem(request.resource.data);
+                    && validItem(request.resource.data)
+                    && reviewChangeAllowed();
     }
 
     // Reference data: readable when signed in, writable by nobody from the app

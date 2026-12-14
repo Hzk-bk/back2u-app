@@ -8,6 +8,7 @@ import com.hzk.back2u.domain.ItemErrors
 import com.hzk.back2u.domain.ItemInput
 import com.hzk.back2u.domain.ItemType
 import com.hzk.back2u.domain.ItemValidator
+import com.hzk.back2u.domain.needsNewReview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +41,9 @@ class ItemFormViewModel(
 
     val isEditMode: Boolean = itemId != null
 
+    // title of the item as loaded; a change means the server must check the item again
+    private var originalTitle: String? = null
+
     private val _uiState = MutableStateFlow(ItemFormUiState())
     val uiState: StateFlow<ItemFormUiState> = _uiState.asStateFlow()
 
@@ -62,6 +66,7 @@ class ItemFormViewModel(
                 }
                 return@launch
             }
+            originalTitle = item?.title
             _uiState.update { state ->
                 if (item == null) {
                     state.copy(isLoading = false, categories = categories)
@@ -133,7 +138,11 @@ class ItemFormViewModel(
             // Firestore waits for the server, so an offline save would hang: give up after 15 s.
             val result = withTimeoutOrNull(SAVE_TIMEOUT_MS) {
                 if (itemId == null) repository.addItem(input).map { }
-                else repository.updateItem(itemId, input)
+                else repository.updateItem(
+                    itemId,
+                    input,
+                    restartReview = needsNewReview(originalTitle.orEmpty(), input.title)
+                )
             }
             if (result != null && result.isSuccess) {
                 _uiState.update { it.copy(isSaving = false, saved = true) }
