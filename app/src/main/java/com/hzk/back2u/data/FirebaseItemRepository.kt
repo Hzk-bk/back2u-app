@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.hzk.back2u.domain.ItemInput
 import com.hzk.back2u.domain.ItemStatus
+import com.hzk.back2u.domain.ReviewStatus
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -56,14 +57,21 @@ class FirebaseItemRepository(
             "location" to input.location.trim(),
             "dateOccurred" to Date(requireNotNull(input.dateMillis)),
             "status" to ItemStatus.OPEN,
+            // always created as pending: only the Cloud Function sets confirmed or rejected
+            "reviewStatus" to ReviewStatus.PENDING,
+            "rejectReason" to "",
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp()
         )
         items.add(data).await().id
     }
 
-    override suspend fun updateItem(id: String, input: ItemInput): Result<Unit> = runCatching {
-        val data = mapOf(
+    override suspend fun updateItem(
+        id: String,
+        input: ItemInput,
+        restartReview: Boolean
+    ): Result<Unit> = runCatching {
+        val data = mutableMapOf<String, Any>(
             "title" to input.title.trim(),
             "description" to input.description.trim(),
             "type" to input.type,
@@ -73,6 +81,8 @@ class FirebaseItemRepository(
             "dateOccurred" to Date(requireNotNull(input.dateMillis)),
             "updatedAt" to FieldValue.serverTimestamp()
         )
+        // A changed title must be checked again by the server.
+        if (restartReview) data["reviewStatus"] = ReviewStatus.PENDING
         items.document(id).update(data).await()
         Unit
     }

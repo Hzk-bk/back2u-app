@@ -24,6 +24,7 @@ class FakeItemRepository(
     // recorded calls
     val added = mutableListOf<ItemInput>()
     val updated = mutableListOf<Pair<String, ItemInput>>()
+    val restartedReview = mutableListOf<Boolean>()
     val statusChanges = mutableListOf<Pair<String, String>>()
     val deleted = mutableListOf<String>()
 
@@ -45,8 +46,13 @@ class FakeItemRepository(
         else Result.success("new-id")
     }
 
-    override suspend fun updateItem(id: String, input: ItemInput): Result<Unit> {
+    override suspend fun updateItem(
+        id: String,
+        input: ItemInput,
+        restartReview: Boolean
+    ): Result<Unit> {
         updated += id to input
+        restartedReview += restartReview
         return if (failWrites) Result.failure(IllegalStateException("offline"))
         else Result.success(Unit)
     }

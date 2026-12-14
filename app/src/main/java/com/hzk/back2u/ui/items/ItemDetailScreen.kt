@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.hzk.back2u.data.Item
 import com.hzk.back2u.domain.ItemStatus
+import com.hzk.back2u.domain.ReviewStatus
+import com.hzk.back2u.domain.reviewLabel
 import java.text.DateFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,6 +153,10 @@ private fun ItemDetails(
             )
         }
 
+        DetailRow("Review", reviewLabel(item.reviewStatus))
+        if (item.reviewStatus == ReviewStatus.REJECTED && item.rejectReason.isNotBlank()) {
+            DetailRow("Reason", item.rejectReason)
+        }
         DetailRow("Type", item.type.replaceFirstChar { it.uppercase() })
         DetailRow("Category", item.categoryName)
         DetailRow("Location", item.location.ifBlank { "Not given" })

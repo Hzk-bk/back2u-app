@@ -105,6 +105,28 @@ class ItemFormViewModelTest {
     }
 
     @Test
+    fun editMode_changingTheTitle_asksForANewReview() {
+        repo.items.value = listOf(item(id = "abc", title = "Old title"))
+        val vm = newForm(itemId = "abc")
+
+        vm.onTitleChange("New title")
+        vm.save()
+
+        assertEquals(listOf(true), repo.restartedReview)
+    }
+
+    @Test
+    fun editMode_keepingTheTitle_doesNotAskForANewReview() {
+        repo.items.value = listOf(item(id = "abc", title = "Old title"))
+        val vm = newForm(itemId = "abc")
+
+        vm.onDescriptionChange("Only the description changed")
+        vm.save()
+
+        assertEquals(listOf(false), repo.restartedReview)
+    }
+
+    @Test
     fun loadingTheCategories_whenTheyFail_showsALoadError() {
         repo.failCategories = true
 

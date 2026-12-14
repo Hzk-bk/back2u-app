@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.hzk.back2u.data.Item
 import com.hzk.back2u.domain.ItemStatus
+import com.hzk.back2u.domain.ReviewStatus
+import com.hzk.back2u.domain.reviewLabel
 import java.text.DateFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -241,6 +243,22 @@ private fun ItemRow(
                         text = "Returned",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                // Result of the server-side check: a text label (not only a colour) plus the reason.
+                Text(
+                    text = reviewLabel(item.reviewStatus),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (item.reviewStatus == ReviewStatus.REJECTED)
+                        MaterialTheme.colorScheme.error
+                    else
+                        MaterialTheme.colorScheme.primary
+                )
+                if (item.reviewStatus == ReviewStatus.REJECTED && item.rejectReason.isNotBlank()) {
+                    Text(
+                        text = "Reason: ${item.rejectReason}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
             }

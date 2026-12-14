@@ -21,7 +21,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds use the local emulators. Use the cloud instead with:  -PuseCloud
+            val useEmulators = !project.hasProperty("useCloud")
+            buildConfigField("boolean", "USE_EMULATORS", useEmulators.toString())
+            buildConfigField("String", "EMULATOR_HOST", "\"10.0.2.2\"")
+        }
         release {
+            buildConfigField("boolean", "USE_EMULATORS", "false")
+            buildConfigField("String", "EMULATOR_HOST", "\"10.0.2.2\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -35,6 +43,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
